@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+.venv/
+__pycache__/
+.pytest_cache/
+*.sqlite*
+/data/
+!/artifacts/
+/artifacts/*
+!/artifacts/retailhero.joblib

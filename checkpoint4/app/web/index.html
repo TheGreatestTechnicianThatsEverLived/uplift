@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RetailHero — Прогноз эффекта SMS</title>
+  <link rel="stylesheet" href="/assets/uplift.css">
+  <script src="/assets/uplift.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">Retail<span>Hero</span></a>
+      <nav aria-label="Сервис">
+        <a href="/docs">Документация API</a>
+        <button id="account" class="button secondary" type="button">Войти</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="intro">
+      <h1>Прогноз эффекта SMS</h1>
+      <p>Оцените, как сообщение повлияет на вероятность покупки у клиента.</p>
+    </div>
+
+    <div class="forecast-grid">
+      <section class="panel form-panel" aria-labelledby="profile-title">
+        <div class="section-heading">
+          <h2 id="profile-title">Профиль клиента</h2>
+          <button id="fill-example" type="button" class="button secondary">Заполнить пример</button>
+        </div>
+        <form id="forecast-form">
+          <div class="fields">
+            <label>Возраст
+              <input name="age" type="number" min="10" max="90" placeholder="10–90">
+            </label>
+            <label>Пол
+              <select name="gender">
+                <option value="U">Не указан</option>
+                <option value="F">Женский</option>
+                <option value="M">Мужской</option>
+              </select>
+            </label>
+            <label>Выдача карты
+              <input name="first_issue_date" type="datetime-local" step="1">
+            </label>
+            <label>Первое использование карты
+              <input name="first_redeem_date" type="datetime-local" step="1">
+            </label>
+          </div>
+          <div class="purchase-section">
+            <label class="checkbox-label">
+              <input id="use-purchases" type="checkbox" aria-controls="purchase-fields">
+              Добавить историю покупок
+            </label>
+            <fieldset id="purchase-fields" class="fields" aria-label="История покупок" hidden disabled>
+              <label>Первая покупка
+                <input name="first_purchase" type="datetime-local" min="1900-01-01T00:00" step="1" required>
+              </label>
+              <label>Последняя покупка
+                <input name="last_purchase" type="datetime-local" max="2019-03-18T23:59:59" step="1" required>
+              </label>
+              <label>Число уникальных чеков
+                <input name="receipt_count" type="number" min="1" max="2147483647" required>
+              </label>
+              <label>Сумма по чекам
+                <input name="total_spend" type="number" step="any" required>
+              </label>
+            </fieldset>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="button primary">Рассчитать прогноз</button>
+            <p id="forecast-status" class="status" role="status" hidden></p>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel result-panel" aria-labelledby="result-title">
+        <h2 id="result-title">Эффект SMS</h2>
+        <div class="result-value" aria-live="polite">
+          <strong id="result-uplift">—</strong><span>п. п.</span>
+        </div>
+        <p id="result-caption">Разница в вероятности покупки</p>
+        <div class="comparison">
+          <div class="comparison-row">
+            <label for="sms-meter">С SMS</label><strong id="result-sms">—</strong>
+            <meter id="sms-meter" min="0" max="1" value="0">0%</meter>
+          </div>
+          <div class="comparison-row">
+            <label for="control-meter">Без SMS</label><strong id="result-control">—</strong>
+            <meter id="control-meter" min="0" max="1" value="0">0%</meter>
+          </div>
+        </div>
+        <dl id="model-info" class="model-info" hidden>
+          <div><dt>Модель</dt><dd id="active-model"></dd></div>
+          <div><dt>Дата отсечения</dt><dd id="reference-date"></dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="panel history-panel" aria-labelledby="history-title">
+      <h2 id="history-title">История прогнозов</h2>
+      <form id="history-filter" class="filter-bar">
+        <label>Модель
+          <input name="model" list="model-options" placeholder="Все модели" maxlength="100">
+          <datalist id="model-options"></datalist>
+        </label>
+        <label>На странице
+          <select name="page_size">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+          </select>
+        </label>
+        <button class="button secondary" type="submit">Применить</button>
+      </form>
+
+      <p id="history-status" class="status" role="status" hidden></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица истории прогнозов">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ID</th><th scope="col">Дата</th><th scope="col">Модель</th>
+              <th scope="col">С SMS</th><th scope="col">Без SMS</th><th scope="col">Эффект, п. п.</th>
+              <th scope="col">Действия</th>
+            </tr>
+          </thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <p id="page-label" aria-live="polite">Страница 1</p>
+        <div>
+          <button id="page-prev" class="button secondary" type="button" disabled>Назад</button>
+          <button id="page-next" class="button secondary" type="button" disabled>Далее</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="login-dialog" aria-labelledby="login-title">
+    <form id="login-form" method="post">
+      <h2 id="login-title">Вход для удаления записей</h2>
+      <label>Имя пользователя
+        <input name="username" autocomplete="username" maxlength="128" required autofocus>
+      </label>
+      <label>Пароль
+        <input name="password" type="password" autocomplete="current-password" maxlength="256" required>
+      </label>
+      <p id="login-status" class="status" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button id="login-cancel" type="button" class="button secondary">Отмена</button>
+        <button type="submit" class="button primary">Войти</button>
+      </div>
+    </form>
+  </dialog>
+  <noscript><p class="noscript">Для работы страницы включите JavaScript или откройте <a href="/docs">Swagger UI</a>.</p></noscript>
+</body>
+</html>

@@ -1,5 +1,9 @@
 # Uplift-моделирование
 
+## Оглавление
+
+- [Описание Чекпойнт 3 — ML-эксперименты](./checkpoint_3/ML_CHECKPOINT.md)
+- [Описание Чекпойнт 4 — FastAPI-сервис](./checkpoint4/README.md)
 
 ## О проекте
 
