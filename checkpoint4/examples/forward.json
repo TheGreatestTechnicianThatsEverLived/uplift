@@ -1,0 +1,12 @@
+{
+  "age": 45,
+  "gender": "U",
+  "first_issue_date": "2017-08-05T15:40:48",
+  "first_redeem_date": "2018-01-04T19:30:07",
+  "purchases": {
+    "first_purchase": "2018-12-01T07:12:45",
+    "last_purchase": "2019-03-10T10:00:00",
+    "receipt_count": 14,
+    "total_spend": 5478.25
+  }
+}
